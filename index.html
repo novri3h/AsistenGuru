@@ -3,45 +3,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AsistenGuru - Manajemen Kelas & KBM Modern</title>
-    <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
-                        brand: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            900: '#064e3b',
-                        }
+                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 500: '#10b981', 600: '#059669', 700: '#047857', 900: '#064e3b' }
                     }
                 }
             }
         }
     </script>
-    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         .dark ::-webkit-scrollbar-thumb { background: #475569; }
-
-        /* Print Styles for LKS, RPP, & Rubrik */
         @media print {
             body { background: white !important; color: black !important; }
             #sidebar, #mobile-header, #toast-container, .no-print { display: none !important; }
@@ -50,18 +34,10 @@
             .print-break-inside { break-inside: avoid; }
             input, textarea, select { border: none !important; background: transparent !important; appearance: none !important; }
         }
-
-        /* Subtle Animations */
         .fade-in { animation: fadeIn 0.2s ease-in-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .pulse-pick { animation: pulsePick 0.15s infinite alternate; }
-        @keyframes pulsePick {
-            from { transform: scale(0.98); opacity: 0.7; }
-            to { transform: scale(1.02); opacity: 1; }
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .pulse-pick { animation: pulsePick 0.12s infinite alternate; }
+        @keyframes pulsePick { from { transform: scale(0.97); opacity: 0.7; } to { transform: scale(1.03); opacity: 1; } }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col lg:flex-row">
@@ -79,18 +55,22 @@
                 <span class="font-bold text-lg tracking-tight">Asisten<span class="text-brand-600 dark:text-brand-500">Guru</span></span>
             </div>
         </div>
-        <button onclick="toggleTheme()" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
-            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
-        </button>
+        <div class="flex items-center gap-1.5">
+            <span id="save-indicator-mobile" class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan
+            </span>
+            <button onclick="toggleTheme()" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+            </button>
+        </div>
     </header>
 
-    <!-- Sidebar Backdrop (Mobile) -->
+    <!-- Sidebar Backdrop -->
     <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden"></div>
 
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
-        <!-- Brand -->
         <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-600/20">
@@ -106,7 +86,7 @@
             </button>
         </div>
 
-        <!-- Menu Items -->
+        <!-- Menu -->
         <nav class="flex-1 overflow-y-auto p-3 space-y-1">
             <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Harian
@@ -134,8 +114,17 @@
             </button>
         </nav>
 
-        <!-- Sidebar Footer: Theme & Data Tools -->
-        <div class="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <!-- Sidebar Footer: Auto-save status, Theme & Backup -->
+        <div class="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <!-- Persistent Status Indicator -->
+            <div id="save-indicator" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 text-[11px] font-medium">
+                <span id="save-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <div class="leading-tight truncate">
+                    <div id="save-label" class="font-semibold">Tersimpan otomatis</div>
+                    <div id="save-time" class="text-[10px] opacity-80">Memuat data lokal...</div>
+                </div>
+            </div>
+
             <button onclick="toggleTheme()" class="hidden lg:flex w-full items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                 <span class="flex items-center gap-2.5">
                     <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
@@ -147,30 +136,30 @@
                     <span class="absolute top-0.5 left-0.5 dark:left-4 w-3 h-3 rounded-full bg-white transition-all"></span>
                 </span>
             </button>
+
             <div class="flex gap-1.5">
-                <button onclick="exportBackupJSON()" title="Backup JSON" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup
+                <button onclick="exportBackupJSON()" title="Cadangkan JSON" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Cadangkan
                 </button>
-                <label title="Restore JSON" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore
+                <label title="Pulihkan JSON" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Pulihkan
                     <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
                 </label>
             </div>
             <button onclick="confirmResetData()" class="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
-                <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset Data Dummy
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset Data Contoh
             </button>
         </div>
     </aside>
 
-    <!-- Main Content Area -->
+    <!-- Main Content -->
     <main id="main-content" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-        <!-- Dynamic Content Rendered Here -->
         <div id="app-view" class="fade-in"></div>
     </main>
 
-    <!-- Generic Modal Container -->
+    <!-- Modal -->
     <div id="modal-container" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-        <div id="modal-box" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <h3 id="modal-title" class="font-bold text-base">Modal</h3>
                 <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -181,16 +170,20 @@
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
+    <!-- Toast -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <script>
         // ============================================================
-        // 1. STATE & STORAGE MANAGEMENT
+        // 1. CENTRALIZED PERSISTENT STORAGE ('asisten_guru_data_v2')
         // ============================================================
-        const STORAGE_KEY = 'asistenguru_data_v1';
+        const STORAGE_KEY = 'asisten_guru_data_v2';
+        let storageAvailable = true;
 
-        const DEFAULT_DATA = {
+        const DEFAULT_STATE = {
+            theme: 'light',
+            lastSavedAt: null,
+            activeClassId: 'cls-7a',
             classes: [
                 {
                     id: 'cls-7a',
@@ -280,7 +273,23 @@
                 { id: 'r-3', aspect: 'Kerjasama Kelompok', weight: 25, desc4: 'Semua anggota aktif dan saling mendukung', desc3: 'Sebagian besar anggota aktif', desc2: 'Hanya 1-2 orang yang dominan', desc1: 'Tidak terlihat kerjasama' },
                 { id: 'r-4', aspect: 'Komunikasi & Presentasi', weight: 20, desc4: 'Suara jelas, percaya diri, kontak mata baik', desc3: 'Suara jelas dan cukup tenang', desc2: 'Kurang percaya diri / terlalu pelan', desc1: 'Sulit dipahami' }
             ],
+            rppDraft: {
+                level: 'SMP',
+                className: '7A / Fase D',
+                subject: 'Matematika',
+                topic: '',
+                time: '2 x 40 Menit (1 Pertemuan)',
+                goal: '',
+                html: ''
+            },
             rppHistory: [],
+            quizDraft: {
+                topic: '',
+                type: 'PG',
+                count: 5,
+                showAnswerKey: true,
+                questions: []
+            },
             quickNotes: '- Siapkan lembar soal remedial untuk Kelas 7A.\n- Cek alat praktikum jangka sorong untuk 10 IPA 1.\n- Rapat koordinasi guru hari Jumat jam 13.30.',
             todaySchedule: [
                 { time: '07:15 - 08:45', class: 'Kelas 7A - Matematika', room: 'R. 7A', status: 'Selesai' },
@@ -294,109 +303,161 @@
             ]
         };
 
-        let state = loadState();
+        let STATE = structuredClone(DEFAULT_STATE);
         let currentRoute = 'dashboard';
-        let activeClassId = state.classes[0]?.id || '';
         let activeAttendanceDate = new Date().toISOString().split('T')[0];
-
-        // Timer state
+        let quickNoteDebounce = null;
         let timerInterval = null;
-        let timerSeconds = 300; // default 5 min
+        let timerSeconds = 300;
         let timerRunning = false;
 
+        function checkStorageAvailability() {
+            try {
+                const testKey = '__ag_test__';
+                localStorage.setItem(testKey, '1');
+                localStorage.removeItem(testKey);
+                return true;
+            } catch (e) {
+                storageAvailable = false;
+                return false;
+            }
+        }
+
         function loadState() {
+            if (!checkStorageAvailability()) {
+                showToast('Penyimpanan lokal (localStorage) tidak tersedia di browser ini.', 'error');
+                STATE = structuredClone(DEFAULT_STATE);
+                return;
+            }
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return structuredClone(DEFAULT_DATA);
-                return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    // Merge gracefully while NEVER overwriting existing user arrays/objects
+                    STATE = {
+                        ...structuredClone(DEFAULT_STATE),
+                        ...parsed,
+                        rppDraft: { ...structuredClone(DEFAULT_STATE.rppDraft), ...(parsed.rppDraft || {}) },
+                        quizDraft: { ...structuredClone(DEFAULT_STATE.quizDraft), ...(parsed.quizDraft || {}) }
+                    };
+                } else {
+                    // First time visit only: seed dummy data and save immediately
+                    STATE = structuredClone(DEFAULT_STATE);
+                    saveState(true);
+                }
             } catch (e) {
-                return structuredClone(DEFAULT_DATA);
+                console.error('Gagal membaca localStorage:', e);
+                STATE = structuredClone(DEFAULT_STATE);
             }
         }
 
-        function saveState() {
+        function saveState(silent = false) {
+            STATE.lastSavedAt = new Date().toISOString();
+            if (!storageAvailable) {
+                updateSaveIndicator('error', 'Storage diblokir');
+                return;
+            }
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+                updateSaveIndicator('saved');
             } catch (e) {
-                showToast('Gagal menyimpan ke penyimpanan lokal.', 'error');
+                console.error('Gagal menyimpan ke localStorage:', e);
+                updateSaveIndicator('error', 'Gagal menyimpan');
+                if (!silent) showToast('Gagal menyimpan data (kuota penuh / diblokir).', 'error');
+            }
+        }
+
+        function formatSaveTime(iso) {
+            if (!iso) return 'Belum tersimpan';
+            try {
+                const d = new Date(iso);
+                return 'Terakhir: ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            } catch {
+                return 'Tersimpan lokal';
+            }
+        }
+
+        function updateSaveIndicator(status = 'saved', customText = '') {
+            const dot = document.getElementById('save-dot');
+            const label = document.getElementById('save-label');
+            const time = document.getElementById('save-time');
+            const mobile = document.getElementById('save-indicator-mobile');
+
+            if (status === 'saving') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+                if (label) label.textContent = 'Menyimpan...';
+                if (mobile) mobile.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Menyimpan`;
+            } else if (status === 'error') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+                if (label) label.textContent = customText || 'Gagal menyimpan';
+                if (mobile) mobile.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Error`;
+            } else {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+                if (label) label.textContent = 'Tersimpan otomatis';
+                if (time) time.textContent = formatSaveTime(STATE.lastSavedAt);
+                if (mobile) mobile.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan`;
             }
         }
 
         // ============================================================
-        // 2. THEME & NAVIGATION HELPERS
+        // 2. THEME & NAVIGATION
         // ============================================================
-        function initTheme() {
-            const savedTheme = localStorage.getItem('asistenguru_theme');
-            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        function applyTheme() {
+            if (STATE.theme === 'dark') {
                 document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
             }
         }
 
         function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('asistenguru_theme', isDark ? 'dark' : 'light');
+            STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState(true);
         }
 
         function toggleSidebar() {
-            const sb = document.getElementById('sidebar');
-            const bd = document.getElementById('sidebar-backdrop');
-            sb.classList.toggle('-translate-x-full');
-            bd.classList.toggle('hidden');
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
         }
 
         function navigate(route) {
             currentRoute = route;
-            // Close mobile sidebar if open
             const sb = document.getElementById('sidebar');
-            if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
-                toggleSidebar();
-            }
-            // Update active nav style
+            if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) toggleSidebar();
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.nav === route) {
-                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400 transition-colors';
-                } else {
-                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors';
-                }
+                btn.className = btn.dataset.nav === route
+                    ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400 transition-colors'
+                    : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors';
             });
             render();
         }
 
         // ============================================================
-        // 3. UI HELPERS (TOAST, MODAL, EXPORT)
+        // 3. UI HELPERS (TOAST, MODAL, BACKUP/RESTORE)
         // ============================================================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const el = document.createElement('div');
-            const colors = type === 'error'
-                ? 'bg-rose-600 text-white'
-                : type === 'info'
-                    ? 'bg-slate-800 text-white dark:bg-slate-700'
-                    : 'bg-brand-600 text-white';
+            const colors = type === 'error' ? 'bg-rose-600 text-white' : type === 'info' ? 'bg-slate-800 text-white dark:bg-slate-700' : 'bg-brand-600 text-white';
             el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors}`;
             el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
             container.appendChild(el);
             lucide.createIcons();
-            setTimeout(() => {
-                el.style.opacity = '0';
-                el.style.transition = 'opacity 0.25s';
-                setTimeout(() => el.remove(), 250);
-            }, 3000);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2800);
         }
 
         function openModal(title, htmlContent) {
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-body').innerHTML = htmlContent;
             const mc = document.getElementById('modal-container');
-            mc.classList.remove('hidden');
-            mc.classList.add('flex');
+            mc.classList.remove('hidden'); mc.classList.add('flex');
             lucide.createIcons();
         }
 
         function closeModal() {
             const mc = document.getElementById('modal-container');
-            mc.classList.add('hidden');
-            mc.classList.remove('flex');
+            mc.classList.add('hidden'); mc.classList.remove('flex');
         }
 
         function copyText(text, successMsg = 'Teks berhasil disalin!') {
@@ -404,12 +465,7 @@
             ta.value = text;
             document.body.appendChild(ta);
             ta.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMsg);
-            } catch (err) {
-                showToast('Gagal menyalin teks.', 'error');
-            }
+            try { document.execCommand('copy'); showToast(successMsg); } catch { showToast('Gagal menyalin teks.', 'error'); }
             ta.remove();
         }
 
@@ -417,16 +473,13 @@
             const blob = new Blob([content], { type: mimeType });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); a.remove();
             URL.revokeObjectURL(url);
         }
 
         function exportBackupJSON() {
-            downloadFile(JSON.stringify(state, null, 2), `asistenguru-backup-${new Date().toISOString().split('T')[0]}.json`, 'application/json');
+            downloadFile(JSON.stringify(STATE, null, 2), `asistenguru-backup-${new Date().toISOString().split('T')[0]}.json`, 'application/json');
             showToast('Backup JSON berhasil diunduh!');
         }
 
@@ -437,13 +490,13 @@
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (!parsed.classes) throw new Error('Format tidak valid');
-                    state = parsed;
-                    activeClassId = state.classes[0]?.id || '';
+                    if (!parsed || !Array.isArray(parsed.classes)) throw new Error('Format tidak valid');
+                    STATE = { ...structuredClone(DEFAULT_STATE), ...parsed };
+                    applyTheme();
                     saveState();
                     render();
                     showToast('Data berhasil dipulihkan!');
-                } catch (err) {
+                } catch {
                     showToast('File JSON tidak valid!', 'error');
                 }
             };
@@ -452,30 +505,39 @@
         }
 
         function confirmResetData() {
-            openModal('Reset ke Data Dummy?', `
-                <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">Semua data kelas, siswa, absensi, nilai, dan catatan Anda akan dikembalikan ke data contoh awal. Lanjutkan?</p>
+            openModal('Reset Data Contoh?', `
+                <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">Semua data kelas, siswa, absensi, nilai, RPP, kuis, dan catatan Anda akan dikembalikan ke 2 kelas contoh awal. Lanjutkan?</p>
                 <div class="flex justify-end gap-2">
-                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Batal</button>
+                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">Batal</button>
                     <button onclick="resetData()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Ya, Reset Data</button>
                 </div>
             `);
         }
 
         function resetData() {
-            state = structuredClone(DEFAULT_DATA);
-            activeClassId = state.classes[0]?.id || '';
+            const currentTheme = STATE.theme;
+            STATE = structuredClone(DEFAULT_STATE);
+            STATE.theme = currentTheme;
             saveState();
             closeModal();
             render();
-            showToast('Data berhasil direset ke data dummy!');
+            showToast('Data berhasil direset ke data contoh!');
+        }
+
+        function getActiveClass() {
+            const cls = STATE.classes.find(c => c.id === STATE.activeClassId) || STATE.classes[0] || null;
+            if (cls && STATE.activeClassId !== cls.id) {
+                STATE.activeClassId = cls.id;
+                saveState(true);
+            }
+            return cls;
         }
 
         // ============================================================
-        // 4. MAIN RENDER ROUTER
+        // 4. ROUTER
         // ============================================================
         function render() {
             const view = document.getElementById('app-view');
-            view.innerHTML = '';
             switch (currentRoute) {
                 case 'dashboard': view.innerHTML = renderDashboard(); break;
                 case 'kelas': view.innerHTML = renderKelas(); break;
@@ -487,136 +549,83 @@
                 default: view.innerHTML = renderDashboard();
             }
             lucide.createIcons();
+            updateSaveIndicator('saved');
         }
 
         // ============================================================
-        // 5. VIEW: DASHBOARD HARIAN
+        // 5. DASHBOARD HARIAN
         // ============================================================
         function renderDashboard() {
-            const totalClasses = state.classes.length;
-            const totalStudents = state.classes.reduce((sum, c) => sum + c.students.length, 0);
-            const pendingCount = state.pendingTasks.filter(t => !t.done).length;
-
-            // Hitung rata-rata kehadiran global
+            const totalClasses = STATE.classes.length;
+            const totalStudents = STATE.classes.reduce((s, c) => s + c.students.length, 0);
+            const pendingCount = STATE.pendingTasks.filter(t => !t.done).length;
             let totalRecords = 0, totalHadir = 0;
-            Object.values(state.attendance).forEach(entry => {
-                Object.values(entry.records || {}).forEach(rec => {
-                    totalRecords++;
-                    if (rec.status === 'H') totalHadir++;
-                });
+            Object.values(STATE.attendance).forEach(entry => {
+                Object.values(entry.records || {}).forEach(rec => { totalRecords++; if (rec.status === 'H') totalHadir++; });
             });
             const avgAttendance = totalRecords > 0 ? Math.round((totalHadir / totalRecords) * 100) : 100;
 
             return `
                 <div class="space-y-6">
-                    <!-- Welcome Banner -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <h2 class="text-2xl font-bold tracking-tight">Selamat Pagi, Bapak/Ibu Guru! 👋</h2>
-                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Berikut ringkasan kegiatan belajar mengajar Anda hari ini.</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Semua perubahan Anda tersimpan otomatis di perangkat ini.</p>
                         </div>
                         <div class="text-xs font-medium px-3 py-1.5 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400 self-start sm:self-auto">
                             ${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                         </div>
                     </div>
 
-                    <!-- Quick Action Buttons -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <button onclick="navigate('rpp')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 dark:hover:border-brand-500 transition-all shadow-sm text-left group">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                <i data-lucide="file-plus-2" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-semibold">Buat RPP</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Modul ajar instan</p>
-                            </div>
+                        <button onclick="navigate('rpp')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 transition-all shadow-sm text-left group">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform"><i data-lucide="file-plus-2" class="w-5 h-5"></i></div>
+                            <div><p class="text-sm font-semibold">Buat RPP</p><p class="text-[11px] text-slate-500">Modul ajar instan</p></div>
                         </button>
-                        <button onclick="navigate('absensi')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 dark:hover:border-brand-500 transition-all shadow-sm text-left group">
-                            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                <i data-lucide="check-square" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-semibold">Input Absensi</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Jurnal & kehadiran</p>
-                            </div>
+                        <button onclick="navigate('absensi')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 transition-all shadow-sm text-left group">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition-transform"><i data-lucide="check-square" class="w-5 h-5"></i></div>
+                            <div><p class="text-sm font-semibold">Input Absensi</p><p class="text-[11px] text-slate-500">Jurnal & kehadiran</p></div>
                         </button>
-                        <button onclick="navigate('kuis')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 dark:hover:border-brand-500 transition-all shadow-sm text-left group">
-                            <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                <i data-lucide="sparkles" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-semibold">Buat Kuis</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Bank soal & LKS</p>
-                            </div>
+                        <button onclick="navigate('kuis')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 transition-all shadow-sm text-left group">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+                            <div><p class="text-sm font-semibold">Buat Kuis</p><p class="text-[11px] text-slate-500">Bank soal & LKS</p></div>
                         </button>
-                        <button onclick="navigate('alat')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 dark:hover:border-brand-500 transition-all shadow-sm text-left group">
-                            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                <i data-lucide="shuffle" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-semibold">Acak Kelompok</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Timer & picker</p>
-                            </div>
+                        <button onclick="navigate('alat')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 transition-all shadow-sm text-left group">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-105 transition-transform"><i data-lucide="shuffle" class="w-5 h-5"></i></div>
+                            <div><p class="text-sm font-semibold">Acak Kelompok</p><p class="text-[11px] text-slate-500">Timer & picker</p></div>
                         </button>
                     </div>
 
-                    <!-- Stats Cards -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Kelas</p>
-                            <p class="text-2xl font-bold mt-1">${totalClasses}</p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Siswa</p>
-                            <p class="text-2xl font-bold mt-1">${totalStudents}</p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata Kehadiran</p>
-                            <p class="text-2xl font-bold mt-1 text-brand-600 dark:text-brand-400">${avgAttendance}%</p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Tugas Belum Diperiksa</p>
-                            <p class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">${pendingCount}</p>
-                        </div>
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-xs font-medium text-slate-500">Total Kelas</p><p class="text-2xl font-bold mt-1">${totalClasses}</p></div>
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-xs font-medium text-slate-500">Total Siswa</p><p class="text-2xl font-bold mt-1">${totalStudents}</p></div>
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-xs font-medium text-slate-500">Rata-rata Kehadiran</p><p class="text-2xl font-bold mt-1 text-brand-600 dark:text-brand-400">${avgAttendance}%</p></div>
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-xs font-medium text-slate-500">Tugas Belum Diperiksa</p><p class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">${pendingCount}</p></div>
                     </div>
 
-                    <!-- Main Grid: Jadwal & Catatan -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <!-- Jadwal Hari Ini -->
                         <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <h3 class="font-bold text-base mb-4 flex items-center gap-2">
-                                <i data-lucide="clock" class="w-4 h-4 text-brand-600"></i> Jadwal Mengajar Hari Ini
-                            </h3>
+                            <h3 class="font-bold text-base mb-4 flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-brand-600"></i> Jadwal Mengajar Hari Ini</h3>
                             <div class="space-y-3">
-                                ${state.todaySchedule.map(s => `
+                                ${STATE.todaySchedule.map(s => `
                                     <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                                         <div class="flex items-center gap-3.5">
-                                            <div class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 whitespace-nowrap">${s.time}</div>
-                                            <div>
-                                                <p class="text-sm font-semibold">${s.class}</p>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">Ruang: ${s.room}</p>
-                                            </div>
+                                            <div class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 whitespace-nowrap">${s.time}</div>
+                                            <div><p class="text-sm font-semibold">${s.class}</p><p class="text-xs text-slate-500">Ruang: ${s.room}</p></div>
                                         </div>
-                                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${
-                                            s.status === 'Selesai' ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300' :
-                                            s.status === 'Berlangsung' ? 'bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-400' :
-                                            'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400'
-                                        }">${s.status}</span>
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${s.status==='Selesai'?'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300':s.status==='Berlangsung'?'bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-400':'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400'}">${s.status}</span>
                                     </div>
                                 `).join('')}
                             </div>
 
-                            <!-- Checklist Tugas Belum Diperiksa -->
                             <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
                                 <div class="flex items-center justify-between mb-3">
-                                    <h3 class="font-bold text-sm flex items-center gap-2">
-                                        <i data-lucide="list-todo" class="w-4 h-4 text-amber-500"></i> Daftar Tugas & Koreksi
-                                    </h3>
+                                    <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="list-todo" class="w-4 h-4 text-amber-500"></i> Daftar Tugas & Koreksi</h3>
                                     <button onclick="openAddTaskModal()" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">+ Tambah</button>
                                 </div>
                                 <div class="space-y-2">
-                                    ${state.pendingTasks.length === 0 ? `<p class="text-xs text-slate-400">Tidak ada tugas tertunda.</p>` :
-                                    state.pendingTasks.map(t => `
+                                    ${STATE.pendingTasks.length === 0 ? `<p class="text-xs text-slate-400">Tidak ada tugas tertunda.</p>` :
+                                    STATE.pendingTasks.map(t => `
                                         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                             <label class="flex items-center gap-2.5 cursor-pointer flex-1">
                                                 <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4 h-4 rounded accent-brand-600">
@@ -629,46 +638,43 @@
                             </div>
                         </div>
 
-                        <!-- Catatan Cepat -->
                         <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col">
                             <div class="flex items-center justify-between mb-3">
-                                <h3 class="font-bold text-base flex items-center gap-2">
-                                    <i data-lucide="sticky-note" class="w-4 h-4 text-amber-500"></i> Catatan Cepat
-                                </h3>
-                                <span id="note-status" class="text-[11px] text-slate-400">Tersimpan otomatis</span>
+                                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="sticky-note" class="w-4 h-4 text-amber-500"></i> Catatan Cepat</h3>
+                                <span id="note-status" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Auto-save aktif</span>
                             </div>
-                            <textarea oninput="updateQuickNotes(this.value)" placeholder="Tulis pengingat mengajar, ide soal, atau catatan siswa di sini..." class="flex-1 min-h-[220px] w-full p-3.5 rounded-xl bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/70 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none">${state.quickNotes || ''}</textarea>
+                            <textarea oninput="handleQuickNoteInput(this.value)" placeholder="Tulis pengingat mengajar, ide soal, atau catatan siswa di sini..." class="flex-1 min-h-[220px] w-full p-3.5 rounded-xl bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/70 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none">${STATE.quickNotes || ''}</textarea>
                         </div>
                     </div>
                 </div>
             `;
         }
 
-        function updateQuickNotes(val) {
-            state.quickNotes = val;
-            saveState();
-            const status = document.getElementById('note-status');
-            if (status) {
-                status.textContent = 'Menyimpan...';
-                setTimeout(() => status.textContent = 'Tersimpan otomatis', 600);
-            }
+        function handleQuickNoteInput(val) {
+            STATE.quickNotes = val;
+            updateSaveIndicator('saving');
+            const ns = document.getElementById('note-status');
+            if (ns) ns.textContent = 'Menyimpan...';
+            clearTimeout(quickNoteDebounce);
+            quickNoteDebounce = setTimeout(() => {
+                saveState(true);
+                if (ns) ns.textContent = 'Tersimpan ✓';
+            }, 350);
         }
 
         function toggleTask(id) {
-            const t = state.pendingTasks.find(x => x.id === id);
+            const t = STATE.pendingTasks.find(x => x.id === id);
             if (t) { t.done = !t.done; saveState(); render(); }
         }
-
         function deleteTask(id) {
-            state.pendingTasks = state.pendingTasks.filter(x => x.id !== id);
+            STATE.pendingTasks = STATE.pendingTasks.filter(x => x.id !== id);
             saveState(); render();
         }
-
         function openAddTaskModal() {
             openModal('Tambah Tugas / Pengingat', `
                 <form onsubmit="handleAddTask(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold mb-1.5">Deskripsi Tugas</label>
+                        <label class="block text-xs font-semibold mb-1.5">Deskripsi Tugas *</label>
                         <input id="new-task-text" required placeholder="Contoh: Koreksi esai Kelas 7A" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                     <div class="flex justify-end gap-2">
@@ -678,23 +684,19 @@
                 </form>
             `);
         }
-
         function handleAddTask(e) {
             e.preventDefault();
             const text = document.getElementById('new-task-text').value.trim();
             if (!text) return;
-            state.pendingTasks.unshift({ id: 'p-' + Date.now(), text, done: false });
-            saveState(); closeModal(); render();
-            showToast('Tugas ditambahkan!');
+            STATE.pendingTasks.unshift({ id: 'p-' + Date.now(), text, done: false });
+            saveState(); closeModal(); render(); showToast('Tugas ditambahkan & tersimpan!');
         }
 
         // ============================================================
-        // 6. VIEW: KELOLA KELAS & SISWA
+        // 6. KELAS & SISWA
         // ============================================================
         function renderKelas() {
-            const cls = state.classes.find(c => c.id === activeClassId) || state.classes[0];
-            if (cls && activeClassId !== cls.id) activeClassId = cls.id;
-
+            const cls = getActiveClass();
             return `
                 <div class="space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -707,7 +709,7 @@
                         </button>
                     </div>
 
-                    ${state.classes.length === 0 ? `
+                    ${!cls ? `
                         <div class="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
                             <i data-lucide="school" class="w-10 h-10 mx-auto text-slate-400 mb-3"></i>
                             <h3 class="font-semibold text-base">Belum ada kelas mengajar</h3>
@@ -715,20 +717,14 @@
                             <button onclick="openClassModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">+ Tambah Kelas Pertama</button>
                         </div>
                     ` : `
-                        <!-- Class Tabs -->
                         <div class="flex gap-2 overflow-x-auto pb-1">
-                            ${state.classes.map(c => `
-                                <button onclick="activeClassId='${c.id}'; render();" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border transition-all ${
-                                    c.id === cls.id
-                                    ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
-                                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'
-                                }">
+                            ${STATE.classes.map(c => `
+                                <button onclick="STATE.activeClassId='${c.id}'; saveState(true); render();" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border transition-all ${c.id===cls.id?'bg-brand-600 text-white border-brand-600 shadow-sm':'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'}">
                                     ${c.name} <span class="opacity-75 font-normal">• ${c.subject}</span>
                                 </button>
                             `).join('')}
                         </div>
 
-                        <!-- Selected Class Card -->
                         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
                             <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div>
@@ -739,25 +735,15 @@
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tahun Ajaran: ${cls.year} • KKM/KKTP: <strong>${cls.kkm}</strong> • Jumlah Siswa: <strong>${cls.students.length}</strong></p>
                                 </div>
                                 <div class="flex flex-wrap gap-2">
-                                    <button onclick="openClassModal('${cls.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5">
-                                        <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit Kelas
-                                    </button>
-                                    <button onclick="deleteClass('${cls.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 flex items-center gap-1.5">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
-                                    </button>
-                                    <button onclick="openStudentModal('${cls.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 flex items-center gap-1.5">
-                                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Siswa
-                                    </button>
+                                    <button onclick="openClassModal('${cls.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center gap-1.5"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit Kelas</button>
+                                    <button onclick="deleteClass('${cls.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 flex items-center gap-1.5"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus</button>
+                                    <button onclick="openStudentModal('${cls.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 flex items-center gap-1.5"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Siswa</button>
                                 </div>
                             </div>
-
-                            <!-- Student Table -->
                             <div class="overflow-x-auto">
-                                ${cls.students.length === 0 ? `
-                                    <div class="p-10 text-center text-sm text-slate-500">Belum ada siswa di kelas ini. Klik <strong>Tambah Siswa</strong> untuk mulai menambahkan.</div>
-                                ` : `
+                                ${cls.students.length === 0 ? `<div class="p-10 text-center text-sm text-slate-500">Belum ada siswa di kelas ini. Klik <strong>Tambah Siswa</strong> untuk mulai menambahkan.</div>` : `
                                     <table class="w-full text-sm text-left">
-                                        <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500 dark:text-slate-400">
+                                        <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500">
                                             <tr>
                                                 <th class="px-5 py-3 font-semibold w-12">No</th>
                                                 <th class="px-5 py-3 font-semibold">NIS/NISN</th>
@@ -773,13 +759,11 @@
                                                     <td class="px-5 py-3 text-slate-500">${idx + 1}</td>
                                                     <td class="px-5 py-3 font-mono text-xs">${s.nis || '-'}</td>
                                                     <td class="px-5 py-3 font-semibold">${s.name}</td>
-                                                    <td class="px-5 py-3">
-                                                        <span class="px-2 py-0.5 rounded text-xs font-medium ${s.gender === 'L' ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400' : 'bg-pink-50 text-pink-600 dark:bg-pink-950/50 dark:text-pink-400'}">${s.gender}</span>
-                                                    </td>
-                                                    <td class="px-5 py-3 text-slate-500 dark:text-slate-400 text-xs">${s.note || '-'}</td>
+                                                    <td class="px-5 py-3"><span class="px-2 py-0.5 rounded text-xs font-medium ${s.gender==='L'?'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400':'bg-pink-50 text-pink-600 dark:bg-pink-950/50 dark:text-pink-400'}">${s.gender}</span></td>
+                                                    <td class="px-5 py-3 text-slate-500 text-xs">${s.note || '-'}</td>
                                                     <td class="px-5 py-3 text-right whitespace-nowrap">
-                                                        <button onclick="openStudentModal('${cls.id}', '${s.id}')" class="p-1.5 text-slate-400 hover:text-brand-600"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
-                                                        <button onclick="deleteStudent('${cls.id}', '${s.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                                        <button onclick="openStudentModal('${cls.id}','${s.id}')" class="p-1.5 text-slate-400 hover:text-brand-600"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                                        <button onclick="deleteStudent('${cls.id}','${s.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                                                     </td>
                                                 </tr>
                                             `).join('')}
@@ -794,7 +778,7 @@
         }
 
         function openClassModal(classId = null) {
-            const cls = classId ? state.classes.find(c => c.id === classId) : null;
+            const cls = classId ? STATE.classes.find(c => c.id === classId) : null;
             openModal(cls ? 'Edit Kelas' : 'Tambah Kelas Baru', `
                 <form onsubmit="handleSaveClass(event, '${classId || ''}')" class="space-y-4">
                     <div class="grid grid-cols-2 gap-3">
@@ -805,9 +789,9 @@
                         <div>
                             <label class="block text-xs font-semibold mb-1">Jenjang</label>
                             <select id="cls-level" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="SD" ${cls?.level === 'SD' ? 'selected' : ''}>SD</option>
-                                <option value="SMP" ${cls?.level === 'SMP' || !cls ? 'selected' : ''}>SMP</option>
-                                <option value="SMA" ${cls?.level === 'SMA' ? 'selected' : ''}>SMA</option>
+                                <option value="SD" ${cls?.level==='SD'?'selected':''}>SD</option>
+                                <option value="SMP" ${cls?.level==='SMP'||!cls?'selected':''}>SMP</option>
+                                <option value="SMA" ${cls?.level==='SMA'?'selected':''}>SMA</option>
                             </select>
                         </div>
                     </div>
@@ -843,27 +827,26 @@
                 kkm: Math.min(100, Math.max(0, Number(document.getElementById('cls-kkm').value) || 75))
             };
             if (classId) {
-                const idx = state.classes.findIndex(c => c.id === classId);
-                if (idx > -1) state.classes[idx] = { ...state.classes[idx], ...payload };
-                showToast('Data kelas diperbarui!');
+                const idx = STATE.classes.findIndex(c => c.id === classId);
+                if (idx > -1) STATE.classes[idx] = { ...STATE.classes[idx], ...payload };
+                showToast('Data kelas diperbarui & tersimpan!');
             } else {
                 const newId = 'cls-' + Date.now();
-                state.classes.push({ id: newId, ...payload, students: [] });
-                activeClassId = newId;
-                showToast('Kelas baru berhasil ditambahkan!');
+                STATE.classes.push({ id: newId, ...payload, students: [] });
+                STATE.activeClassId = newId;
+                showToast('Kelas baru ditambahkan & tersimpan!');
             }
             saveState(); closeModal(); render();
         }
 
         function deleteClass(classId) {
-            state.classes = state.classes.filter(c => c.id !== classId);
-            activeClassId = state.classes[0]?.id || '';
-            saveState(); render();
-            showToast('Kelas berhasil dihapus.', 'info');
+            STATE.classes = STATE.classes.filter(c => c.id !== classId);
+            STATE.activeClassId = STATE.classes[0]?.id || '';
+            saveState(); render(); showToast('Kelas dihapus.', 'info');
         }
 
         function openStudentModal(classId, studentId = null) {
-            const cls = state.classes.find(c => c.id === classId);
+            const cls = STATE.classes.find(c => c.id === classId);
             const st = studentId ? cls?.students.find(s => s.id === studentId) : null;
             openModal(st ? 'Edit Data Siswa' : 'Tambah Siswa Baru', `
                 <form onsubmit="handleSaveStudent(event, '${classId}', '${studentId || ''}')" class="space-y-4">
@@ -875,8 +858,8 @@
                         <div>
                             <label class="block text-xs font-semibold mb-1">Jenis Kelamin</label>
                             <select id="st-gender" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                <option value="L" ${st?.gender === 'L' ? 'selected' : ''}>Laki-laki (L)</option>
-                                <option value="P" ${st?.gender === 'P' ? 'selected' : ''}>Perempuan (P)</option>
+                                <option value="L" ${st?.gender==='L'?'selected':''}>Laki-laki (L)</option>
+                                <option value="P" ${st?.gender==='P'?'selected':''}>Perempuan (P)</option>
                             </select>
                         </div>
                     </div>
@@ -898,7 +881,7 @@
 
         function handleSaveStudent(e, classId, studentId) {
             e.preventDefault();
-            const cls = state.classes.find(c => c.id === classId);
+            const cls = STATE.classes.find(c => c.id === classId);
             if (!cls) return;
             const payload = {
                 nis: document.getElementById('st-nis').value.trim(),
@@ -909,42 +892,35 @@
             if (studentId) {
                 const idx = cls.students.findIndex(s => s.id === studentId);
                 if (idx > -1) cls.students[idx] = { ...cls.students[idx], ...payload };
-                showToast('Data siswa diperbarui!');
+                showToast('Data siswa diperbarui & tersimpan!');
             } else {
                 cls.students.push({ id: 's-' + Date.now(), ...payload });
-                showToast('Siswa baru ditambahkan!');
+                showToast('Siswa baru ditambahkan & tersimpan!');
             }
             saveState(); closeModal(); render();
         }
 
         function deleteStudent(classId, studentId) {
-            const cls = state.classes.find(c => c.id === classId);
+            const cls = STATE.classes.find(c => c.id === classId);
             if (!cls) return;
             cls.students = cls.students.filter(s => s.id !== studentId);
-            saveState(); render();
-            showToast('Siswa dihapus.', 'info');
+            saveState(); render(); showToast('Siswa dihapus.', 'info');
         }
 
         // ============================================================
-        // 7. VIEW: ABSENSI & JURNAL KELAS
+        // 7. ABSENSI & JURNAL KELAS
         // ============================================================
         function renderAbsensi() {
-            const cls = state.classes.find(c => c.id === activeClassId) || state.classes[0];
+            const cls = getActiveClass();
             if (!cls) return `<div class="p-10 text-center bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300">Tambahkan kelas terlebih dahulu di menu <strong>Kelas & Siswa</strong>.</div>`;
-            activeClassId = cls.id;
 
             const key = `${cls.id}_${activeAttendanceDate}`;
-            const entry = state.attendance[key] || { date: activeAttendanceDate, classId: cls.id, topic: '', reflection: '', records: {} };
-
-            // Hitung rekap persentase hari ini
+            const entry = STATE.attendance[key] || { date: activeAttendanceDate, classId: cls.id, topic: '', reflection: '', records: {} };
             const total = cls.students.length;
             let h = 0, i = 0, s = 0, a = 0;
             cls.students.forEach(st => {
                 const status = entry.records[st.id]?.status || 'H';
-                if (status === 'H') h++;
-                else if (status === 'I') i++;
-                else if (status === 'S') s++;
-                else if (status === 'A') a++;
+                if (status === 'H') h++; else if (status === 'I') i++; else if (status === 'S') s++; else if (status === 'A') a++;
             });
             const pct = total > 0 ? Math.round((h / total) * 100) : 0;
 
@@ -960,12 +936,11 @@
                         </button>
                     </div>
 
-                    <!-- Filter Bar -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         <div>
                             <label class="block text-xs font-semibold mb-1 text-slate-500">Pilih Kelas</label>
-                            <select onchange="activeClassId=this.value; render();" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
-                                ${state.classes.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${c.name} - ${c.subject}</option>`).join('')}
+                            <select onchange="STATE.activeClassId=this.value; saveState(true); render();" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+                                ${STATE.classes.map(c => `<option value="${c.id}" ${c.id===cls.id?'selected':''}>${c.name} - ${c.subject}</option>`).join('')}
                             </select>
                         </div>
                         <div>
@@ -973,18 +948,11 @@
                             <input type="date" value="${activeAttendanceDate}" onchange="activeAttendanceDate=this.value; render();" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
                         </div>
                         <div class="flex items-end gap-2">
-                            <div class="flex-1 p-2.5 rounded-xl bg-brand-50 dark:bg-brand-900/20 text-center">
-                                <p class="text-[11px] font-medium text-brand-700 dark:text-brand-400">Hadir</p>
-                                <p class="text-lg font-bold text-brand-700 dark:text-brand-400">${pct}%</p>
-                            </div>
-                            <div class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-center">
-                                <p class="text-[11px] text-slate-500">I / S / A</p>
-                                <p class="text-sm font-bold mt-1">${i} / ${s} / ${a}</p>
-                            </div>
+                            <div class="flex-1 p-2.5 rounded-xl bg-brand-50 dark:bg-brand-900/20 text-center"><p class="text-[11px] font-medium text-brand-700 dark:text-brand-400">Hadir</p><p class="text-lg font-bold text-brand-700 dark:text-brand-400">${pct}%</p></div>
+                            <div class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-center"><p class="text-[11px] text-slate-500">I / S / A</p><p class="text-sm font-bold mt-1">${i} / ${s} / ${a}</p></div>
                         </div>
                     </div>
 
-                    <!-- Attendance Table -->
                     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm text-left">
@@ -1005,18 +973,18 @@
                                                     <div class="flex items-center justify-center gap-1.5">
                                                         ${['H','I','S','A'].map(code => {
                                                             const active = rec.status === code;
-                                                            const colorMap = {
+                                                            const cmap = {
                                                                 H: active ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400',
                                                                 I: active ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400',
                                                                 S: active ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400',
                                                                 A: active ? 'bg-rose-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                                                             };
-                                                            return `<button onclick="setAttendance('${key}','${cls.id}','${st.id}','${code}')" class="w-8 h-8 rounded-lg text-xs font-bold transition-colors ${colorMap[code]}">${code}</button>`;
+                                                            return `<button onclick="setAttendance('${key}','${cls.id}','${st.id}','${code}')" class="w-8 h-8 rounded-lg text-xs font-bold transition-colors ${cmap[code]}">${code}</button>`;
                                                         }).join('')}
                                                     </div>
                                                 </td>
                                                 <td class="px-4 py-3">
-                                                    <input value="${rec.note || ''}" onchange="setAttendanceNote('${key}','${cls.id}','${st.id}', this.value)" placeholder="Tulis catatan singkat..." class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                                    <input value="${rec.note || ''}" oninput="setAttendanceNote('${key}','${cls.id}','${st.id}', this.value)" placeholder="Tulis catatan singkat..." class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                                                 </td>
                                             </tr>
                                         `;
@@ -1026,56 +994,48 @@
                         </div>
                     </div>
 
-                    <!-- Jurnal Mengajar -->
                     <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
                         <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-brand-600"></i> Jurnal Mengajar Harian</h3>
                         <div>
                             <label class="block text-xs font-semibold mb-1">Materi / Topik yang Diajarkan</label>
-                            <input id="jurnal-topic" value="${entry.topic || ''}" onchange="saveJournal('${key}','${cls.id}')" placeholder="Contoh: Persamaan Linear Satu Variabel" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <input id="jurnal-topic" value="${entry.topic || ''}" oninput="saveJournal('${key}','${cls.id}')" placeholder="Contoh: Persamaan Linear Satu Variabel" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold mb-1">Refleksi & Tindak Lanjut</label>
-                            <textarea id="jurnal-reflection" rows="3" onchange="saveJournal('${key}','${cls.id}')" placeholder="Bagaimana antusiasme siswa? Apa yang perlu diperbaiki pertemuan berikutnya?" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${entry.reflection || ''}</textarea>
+                            <textarea id="jurnal-reflection" rows="3" oninput="saveJournal('${key}','${cls.id}')" placeholder="Bagaimana antusiasme siswa? Apa yang perlu diperbaiki pertemuan berikutnya?" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${entry.reflection || ''}</textarea>
                         </div>
-                        <button onclick="saveJournal('${key}','${cls.id}'); showToast('Absensi & jurnal berhasil disimpan!');" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700">Simpan Jurnal</button>
+                        <button onclick="saveJournal('${key}','${cls.id}'); showToast('Absensi & jurnal tersimpan!');" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700">Simpan Jurnal</button>
                     </div>
                 </div>
             `;
         }
 
         function ensureAttendanceEntry(key, classId) {
-            if (!state.attendance[key]) {
-                state.attendance[key] = { date: activeAttendanceDate, classId, topic: '', reflection: '', records: {} };
-            }
-            return state.attendance[key];
+            if (!STATE.attendance[key]) STATE.attendance[key] = { date: activeAttendanceDate, classId, topic: '', reflection: '', records: {} };
+            return STATE.attendance[key];
         }
-
         function setAttendance(key, classId, studentId, status) {
             const entry = ensureAttendanceEntry(key, classId);
             if (!entry.records[studentId]) entry.records[studentId] = { status: 'H', note: '' };
             entry.records[studentId].status = status;
-            saveState(); render();
+            saveState(true); render();
         }
-
         function setAttendanceNote(key, classId, studentId, note) {
             const entry = ensureAttendanceEntry(key, classId);
             if (!entry.records[studentId]) entry.records[studentId] = { status: 'H', note: '' };
             entry.records[studentId].note = note;
-            saveState();
+            saveState(true);
         }
-
         function saveJournal(key, classId) {
             const entry = ensureAttendanceEntry(key, classId);
             entry.topic = document.getElementById('jurnal-topic').value;
             entry.reflection = document.getElementById('jurnal-reflection').value;
-            saveState();
+            saveState(true);
         }
-
         function exportAttendanceCSV(classId) {
-            const cls = state.classes.find(c => c.id === classId);
+            const cls = STATE.classes.find(c => c.id === classId);
             if (!cls) return;
-            const key = `${cls.id}_${activeAttendanceDate}`;
-            const entry = state.attendance[key] || { records: {} };
+            const entry = STATE.attendance[`${cls.id}_${activeAttendanceDate}`] || { records: {} };
             let csv = 'Tanggal,NIS,Nama Siswa,Status,Catatan\n';
             cls.students.forEach(st => {
                 const r = entry.records[st.id] || { status: 'H', note: '' };
@@ -1086,15 +1046,13 @@
         }
 
         // ============================================================
-        // 8. VIEW: PENILAIAN & RUBRIK
+        // 8. PENILAIAN & RUBRIK
         // ============================================================
         function renderPenilaian() {
-            const cls = state.classes.find(c => c.id === activeClassId) || state.classes[0];
+            const cls = getActiveClass();
             if (!cls) return `<div class="p-10 text-center bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300">Tambahkan kelas terlebih dahulu.</div>`;
-            activeClassId = cls.id;
-
-            if (!state.grades[cls.id]) state.grades[cls.id] = { assignments: [], scores: {} };
-            const g = state.grades[cls.id];
+            if (!STATE.grades[cls.id]) STATE.grades[cls.id] = { assignments: [], scores: {} };
+            const g = STATE.grades[cls.id];
 
             return `
                 <div class="space-y-6">
@@ -1104,23 +1062,22 @@
                             <p class="text-sm text-slate-500 dark:text-slate-400">Kelola nilai tugas/ulangan otomatis dengan penanda KKM/KKTP.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="openAddAssignmentModal('${cls.id}')" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 flex items-center gap-1.5">
-                                <i data-lucide="plus" class="w-4 h-4"></i> Kolom Nilai
-                            </button>
-                            <button onclick="exportGradesCSV('${cls.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-sm font-semibold flex items-center gap-1.5">
-                                <i data-lucide="download" class="w-4 h-4"></i> CSV
-                            </button>
+                            <button onclick="openAddAssignmentModal('${cls.id}')" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Kolom Nilai</button>
+                            <button onclick="exportGradesCSV('${cls.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-sm font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-3 no-print">
-                        <select onchange="activeClassId=this.value; render();" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold">
-                            ${state.classes.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${c.name} - ${c.subject} (KKM: ${c.kkm})</option>`).join('')}
+                    <div class="flex flex-wrap items-center gap-3 no-print">
+                        <select onchange="STATE.activeClassId=this.value; saveState(true); render();" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold">
+                            ${STATE.classes.map(c => `<option value="${c.id}" ${c.id===cls.id?'selected':''}>${c.name} - ${c.subject}</option>`).join('')}
                         </select>
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold">
+                            <span>KKM/KKTP:</span>
+                            <input type="number" min="0" max="100" value="${cls.kkm}" onchange="updateClassKKM('${cls.id}', this.value)" class="w-12 text-center py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+                        </div>
                         <span class="text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 font-medium">Merah = di bawah KKM (${cls.kkm})</span>
                     </div>
 
-                    <!-- Grades Table -->
                     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden no-print">
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm text-left">
@@ -1152,14 +1109,12 @@
                                                     const low = val !== '' && Number(val) < cls.kkm;
                                                     return `
                                                         <td class="px-3 py-2 text-center">
-                                                            <input type="number" min="0" max="100" value="${val}" onchange="updateScore('${cls.id}','${st.id}','${a.id}',this.value)" class="w-16 text-center px-2 py-1.5 rounded-lg border text-sm font-semibold ${
-                                                                low ? 'bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-400' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                                                            }">
+                                                            <input type="number" min="0" max="100" value="${val}" onchange="updateScore('${cls.id}','${st.id}','${a.id}',this.value)" class="w-16 text-center px-2 py-1.5 rounded-lg border text-sm font-semibold ${low?'bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-400':'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
                                                         </td>
                                                     `;
                                                 }).join('')}
                                                 <td class="px-4 py-3 text-center font-bold bg-slate-50/70 dark:bg-slate-800/40">
-                                                    <span class="px-2.5 py-1 rounded-full text-xs ${isBelow ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' : avg !== '-' ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300' : 'text-slate-400'}">${avg}</span>
+                                                    <span class="px-2.5 py-1 rounded-full text-xs ${isBelow?'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300':avg!=='-'?'bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300':'text-slate-400'}">${avg}</span>
                                                 </td>
                                             </tr>
                                         `;
@@ -1169,16 +1124,13 @@
                         </div>
                     </div>
 
-                    <!-- Rubrik Penilaian Proyek / Presentasi -->
                     <div class="print-area p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <h3 class="font-bold text-base">Rubrik Penilaian Proyek / Presentasi</h3>
-                                <p class="text-xs text-slate-500">Klik teks kriteria untuk mengedit langsung, lalu cetak jika diperlukan.</p>
+                                <p class="text-xs text-slate-500">Klik teks kriteria untuk mengedit langsung (tersimpan otomatis).</p>
                             </div>
-                            <button onclick="window.print()" class="no-print px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center gap-1.5">
-                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Rubrik
-                            </button>
+                            <button onclick="window.print()" class="no-print px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Rubrik</button>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-xs text-left border border-slate-200 dark:border-slate-700">
@@ -1192,13 +1144,13 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    ${state.rubric.map((r, i) => `
+                                    ${STATE.rubric.map((r, i) => `
                                         <tr>
                                             <td class="p-3 border border-slate-200 dark:border-slate-700 font-semibold">${r.aspect} (${r.weight}%)</td>
-                                            <td class="p-2 border border-slate-200 dark:border-slate-700"><div contenteditable="true" onblur="state.rubric[${i}].desc4=this.innerText;saveState();">${r.desc4}</div></td>
-                                            <td class="p-2 border border-slate-200 dark:border-slate-700"><div contenteditable="true" onblur="state.rubric[${i}].desc3=this.innerText;saveState();">${r.desc3}</div></td>
-                                            <td class="p-2 border border-slate-200 dark:border-slate-700"><div contenteditable="true" onblur="state.rubric[${i}].desc2=this.innerText;saveState();">${r.desc2}</div></td>
-                                            <td class="p-2 border border-slate-200 dark:border-slate-700"><div contenteditable="true" onblur="state.rubric[${i}].desc1=this.innerText;saveState();">${r.desc1}</div></td>
+                                            <td class="p-2 border border-slate-200 dark:border-slate-700"><div contenteditable="true" onblur="STATE.rubric[${i}].desc4=this.innerText;saveState(true);">${r.desc4}</div></td>
+                                            <td class="p-2 border border-slate-200 dark:border-slate-700"><div contenteditable="true" onblur="STATE.rubric[${i}].desc3=this.innerText;saveState(true);">${r.desc3}</div></td>
+                                            <td class="p-2 border border-slate-200 dark:border-slate-700"><div contenteditable="true" onblur="STATE.rubric[${i}].desc2=this.innerText;saveState(true);">${r.desc2}</div></td>
+                                            <td class="p-2 border border-slate-200 dark:border-slate-700"><div contenteditable="true" onblur="STATE.rubric[${i}].desc1=this.innerText;saveState(true);">${r.desc1}</div></td>
                                         </tr>
                                     `).join('')}
                                 </tbody>
@@ -1209,6 +1161,12 @@
             `;
         }
 
+        function updateClassKKM(classId, val) {
+            const cls = STATE.classes.find(c => c.id === classId);
+            if (!cls) return;
+            cls.kkm = Math.min(100, Math.max(0, Number(val) || 0));
+            saveState(); render(); showToast(`KKM/KKTP diubah menjadi ${cls.kkm}`);
+        }
         function openAddAssignmentModal(classId) {
             openModal('Tambah Kolom Tugas / Ulangan', `
                 <form onsubmit="handleAddAssignment(event, '${classId}')" class="space-y-4">
@@ -1223,31 +1181,26 @@
                 </form>
             `);
         }
-
         function handleAddAssignment(e, classId) {
             e.preventDefault();
             const title = document.getElementById('new-assign-title').value.trim();
             if (!title) return;
-            state.grades[classId].assignments.push({ id: 't-' + Date.now(), title });
-            saveState(); closeModal(); render();
-            showToast('Kolom penilaian ditambahkan!');
+            STATE.grades[classId].assignments.push({ id: 't-' + Date.now(), title });
+            saveState(); closeModal(); render(); showToast('Kolom penilaian ditambahkan!');
         }
-
         function deleteAssignment(classId, assignId) {
-            state.grades[classId].assignments = state.grades[classId].assignments.filter(a => a.id !== assignId);
+            STATE.grades[classId].assignments = STATE.grades[classId].assignments.filter(a => a.id !== assignId);
             saveState(); render();
         }
-
         function updateScore(classId, studentId, assignId, value) {
             let v = value === '' ? '' : Math.min(100, Math.max(0, Number(value)));
-            if (!state.grades[classId].scores[studentId]) state.grades[classId].scores[studentId] = {};
-            state.grades[classId].scores[studentId][assignId] = v;
-            saveState(); render();
+            if (!STATE.grades[classId].scores[studentId]) STATE.grades[classId].scores[studentId] = {};
+            STATE.grades[classId].scores[studentId][assignId] = v;
+            saveState(true); render();
         }
-
         function exportGradesCSV(classId) {
-            const cls = state.classes.find(c => c.id === classId);
-            const g = state.grades[classId] || { assignments: [], scores: {} };
+            const cls = STATE.classes.find(c => c.id === classId);
+            const g = STATE.grades[classId] || { assignments: [], scores: {} };
             let csv = 'NIS,Nama Siswa,' + g.assignments.map(a => `"${a.title}"`).join(',') + ',Rata-rata\n';
             cls.students.forEach(st => {
                 const sc = g.scores[st.id] || {};
@@ -1261,72 +1214,83 @@
         }
 
         // ============================================================
-        // 9. VIEW: GENERATOR RPP / MODUL AJAR
+        // 9. GENERATOR RPP / MODUL AJAR (PERSISTED + HISTORY)
         // ============================================================
         function renderRPP() {
+            const d = STATE.rppDraft;
             return `
                 <div class="space-y-6">
                     <div class="no-print">
                         <h2 class="text-2xl font-bold tracking-tight">Generator RPP / Modul Ajar</h2>
-                        <p class="text-sm text-slate-500 dark:text-slate-400">Buat draf modul ajar Kurikulum Merdeka secara instan dan siap cetak.</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Draf dan riwayat RPP Anda tersimpan otomatis di perangkat ini.</p>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        <!-- Form -->
                         <form onsubmit="generateRPP(event)" class="no-print lg:col-span-5 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 self-start">
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold mb-1">Jenjang</label>
-                                    <select id="rpp-level" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                        <option value="SD">SD / MI</option>
-                                        <option value="SMP" selected>SMP / MTs</option>
-                                        <option value="SMA">SMA / MA</option>
+                                    <select id="rpp-level" onchange="STATE.rppDraft.level=this.value;saveState(true);" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                        <option value="SD" ${d.level==='SD'?'selected':''}>SD / MI</option>
+                                        <option value="SMP" ${d.level==='SMP'?'selected':''}>SMP / MTs</option>
+                                        <option value="SMA" ${d.level==='SMA'?'selected':''}>SMA / MA</option>
                                     </select>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold mb-1">Kelas / Fase *</label>
-                                    <input id="rpp-class" required value="7A / Fase D" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                    <input id="rpp-class" required value="${d.className}" oninput="STATE.rppDraft.className=this.value;saveState(true);" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Mata Pelajaran *</label>
-                                <input id="rpp-subject" required value="Matematika" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <input id="rpp-subject" required value="${d.subject}" oninput="STATE.rppDraft.subject=this.value;saveState(true);" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Topik / Materi Pokok *</label>
-                                <input id="rpp-topic" required placeholder="Contoh: Operasi Bilangan Bulat" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <input id="rpp-topic" required value="${d.topic}" oninput="STATE.rppDraft.topic=this.value;saveState(true);" placeholder="Contoh: Operasi Bilangan Bulat" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Alokasi Waktu</label>
-                                <input id="rpp-time" value="2 x 40 Menit (1 Pertemuan)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <input id="rpp-time" value="${d.time}" oninput="STATE.rppDraft.time=this.value;saveState(true);" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Tujuan Pembelajaran (Opsional)</label>
-                                <textarea id="rpp-goal" rows="2" placeholder="Peserta didik mampu memahami dan menyelesaikan masalah kontekstual..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                                <textarea id="rpp-goal" rows="2" oninput="STATE.rppDraft.goal=this.value;saveState(true);" placeholder="Peserta didik mampu memahami..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${d.goal}</textarea>
                             </div>
                             <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 flex items-center justify-center gap-2">
-                                <i data-lucide="sparkles" class="w-4 h-4"></i> Generate Draf Modul Ajar
+                                <i data-lucide="sparkles" class="w-4 h-4"></i> Generate & Simpan Modul Ajar
                             </button>
+
+                            ${STATE.rppHistory.length > 0 ? `
+                                <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+                                    <p class="text-[11px] font-semibold uppercase text-slate-400 mb-2">Riwayat Tersimpan (${STATE.rppHistory.length})</p>
+                                    <div class="space-y-1.5 max-h-40 overflow-y-auto">
+                                        ${STATE.rppHistory.map(h => `
+                                            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-xs">
+                                                <button type="button" onclick="loadRPPHistory('${h.id}')" class="text-left font-medium hover:text-brand-600 truncate flex-1">${h.subject} — ${h.topic}</button>
+                                                <button type="button" onclick="deleteRPPHistory('${h.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
                         </form>
 
-                        <!-- Output -->
                         <div class="lg:col-span-7 space-y-3">
                             <div class="flex items-center justify-between no-print">
-                                <span class="text-xs font-semibold uppercase text-slate-500">Pratinjau (Dapat Diedit Langsung)</span>
+                                <span class="text-xs font-semibold uppercase text-slate-500">Pratinjau (Dapat Diedit & Tersimpan Otomatis)</span>
                                 <div class="flex gap-2">
-                                    <button onclick="copyRPP()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center gap-1.5">
-                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
-                                    </button>
-                                    <button onclick="window.print()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white flex items-center gap-1.5">
-                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak / PDF
-                                    </button>
+                                    <button onclick="copyRPP()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin</button>
+                                    <button onclick="window.print()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak / PDF</button>
                                 </div>
                             </div>
-                            <div id="rpp-output" contenteditable="true" class="print-area min-h-[380px] p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm leading-relaxed space-y-4">
-                                <div class="text-center py-16 text-slate-400">
-                                    <i data-lucide="file-text" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
-                                    <p>Isi form di samping lalu klik <strong>Generate Draf Modul Ajar</strong>.</p>
-                                </div>
+                            <div id="rpp-output" contenteditable="true" oninput="STATE.rppDraft.html=this.innerHTML;saveState(true);" class="print-area min-h-[380px] p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm leading-relaxed space-y-4">
+                                ${d.html ? d.html : `
+                                    <div class="text-center py-16 text-slate-400">
+                                        <i data-lucide="file-text" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
+                                        <p>Isi form di samping lalu klik <strong>Generate & Simpan Modul Ajar</strong>.</p>
+                                    </div>
+                                `}
                             </div>
                         </div>
                     </div>
@@ -1336,23 +1300,18 @@
 
         function generateRPP(e) {
             e.preventDefault();
-            const level = document.getElementById('rpp-level').value;
-            const cls = document.getElementById('rpp-class').value;
-            const subject = document.getElementById('rpp-subject').value;
-            const topic = document.getElementById('rpp-topic').value;
-            const time = document.getElementById('rpp-time').value;
-            const goal = document.getElementById('rpp-goal').value.trim() || `Peserta didik mampu memahami konsep ${topic} serta menerapkannya dalam penyelesaian masalah sehari-hari secara mandiri dan bernalar kritis.`;
-
-            document.getElementById('rpp-output').innerHTML = `
+            const d = STATE.rppDraft;
+            const goal = d.goal.trim() || `Peserta didik mampu memahami konsep ${d.topic} serta menerapkannya dalam penyelesaian masalah sehari-hari secara mandiri dan bernalar kritis.`;
+            const html = `
                 <div class="border-b pb-3 border-slate-200 dark:border-slate-700">
                     <h3 class="text-lg font-bold uppercase text-center">MODUL AJAR / RPP</h3>
-                    <p class="text-center text-xs text-slate-500 mt-0.5">${subject} — ${topic}</p>
+                    <p class="text-center text-xs text-slate-500 mt-0.5">${d.subject} — ${d.topic}</p>
                 </div>
                 <table class="w-full text-xs">
-                    <tr><td class="font-semibold w-36 py-1">Jenjang / Kelas</td><td>: ${level} / ${cls}</td></tr>
-                    <tr><td class="font-semibold py-1">Mata Pelajaran</td><td>: ${subject}</td></tr>
-                    <tr><td class="font-semibold py-1">Materi Pokok</td><td>: ${topic}</td></tr>
-                    <tr><td class="font-semibold py-1">Alokasi Waktu</td><td>: ${time}</td></tr>
+                    <tr><td class="font-semibold w-36 py-1">Jenjang / Kelas</td><td>: ${d.level} / ${d.className}</td></tr>
+                    <tr><td class="font-semibold py-1">Mata Pelajaran</td><td>: ${d.subject}</td></tr>
+                    <tr><td class="font-semibold py-1">Materi Pokok</td><td>: ${d.topic}</td></tr>
+                    <tr><td class="font-semibold py-1">Alokasi Waktu</td><td>: ${d.time}</td></tr>
                 </table>
                 <div>
                     <h4 class="font-bold text-sm mb-1">A. Tujuan Pembelajaran</h4>
@@ -1361,79 +1320,87 @@
                 <div>
                     <h4 class="font-bold text-sm mb-1">B. Langkah-Langkah Kegiatan Pembelajaran</h4>
                     <ul class="list-disc pl-5 space-y-2">
-                        <li><strong>Pendahuluan (10 Menit):</strong> Guru membuka kelas dengan salam, doa, presensi, apersepsi mengaitkan materi <em>${topic}</em> dengan kehidupan sehari-hari, serta menyampaikan tujuan pembelajaran.</li>
+                        <li><strong>Pendahuluan (10 Menit):</strong> Guru membuka kelas dengan salam, doa, presensi, apersepsi mengaitkan materi <em>${d.topic}</em> dengan kehidupan sehari-hari, serta menyampaikan tujuan pembelajaran.</li>
                         <li><strong>Kegiatan Inti (60 Menit):</strong>
                             <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><em>Orientasi Masalah:</em> Siswa mengamati contoh kasus atau fenomena terkait ${topic}.</li>
+                                <li><em>Orientasi Masalah:</em> Siswa mengamati contoh kasus atau fenomena terkait ${d.topic}.</li>
                                 <li><em>Diskusi Kelompok:</em> Siswa berdiskusi secara kolaboratif mengerjakan LKPD.</li>
-                                <li><em>Presentasi & Konfirmasi:</em> Perwakilan kelompok mempresentasikan hasil, guru memberikan umpan balik dan penguatan konsep.</li>
+                                <li><em>Presentasi & Konfirmasi:</em> Perwakilan kelompok mempresentasikan hasil, guru memberikan umpan balik.</li>
                             </ul>
                         </li>
-                        <li><strong>Penutup (10 Menit):</strong> Guru dan siswa menyimpulkan materi, melakukan refleksi singkat, memberikan tugas rumah/kuis singkat, dan menutup dengan doa.</li>
+                        <li><strong>Penutup (10 Menit):</strong> Guru dan siswa menyimpulkan materi, refleksi singkat, dan menutup dengan doa.</li>
                     </ul>
                 </div>
                 <div>
                     <h4 class="font-bold text-sm mb-1">C. Asesmen / Penilaian</h4>
-                    <p>1. <strong>Diagnostik:</strong> Tanya jawab lisan di awal pembelajaran.<br>2. <strong>Formatif:</strong> Observasi keaktifan diskusi kelompok dan LKPD.<br>3. <strong>Sumatif:</strong> Kuis tertulis / soal latihan di akhir pertemuan.</p>
+                    <p>1. <strong>Diagnostik:</strong> Tanya jawab lisan di awal.<br>2. <strong>Formatif:</strong> Observasi diskusi kelompok & LKPD.<br>3. <strong>Sumatif:</strong> Kuis tertulis di akhir pertemuan.</p>
                 </div>
             `;
-            showToast('Draf Modul Ajar berhasil dibuat!');
+            STATE.rppDraft.html = html;
+            STATE.rppHistory.unshift({ id: 'rpp-' + Date.now(), subject: d.subject, topic: d.topic, html });
+            saveState(); render(); showToast('Modul Ajar dibuat & disimpan ke riwayat!');
         }
 
-        function copyRPP() {
-            copyText(document.getElementById('rpp-output').innerText, 'Modul Ajar berhasil disalin!');
+        function loadRPPHistory(id) {
+            const item = STATE.rppHistory.find(h => h.id === id);
+            if (!item) return;
+            STATE.rppDraft.html = item.html;
+            STATE.rppDraft.subject = item.subject;
+            STATE.rppDraft.topic = item.topic;
+            saveState(); render(); showToast('Riwayat RPP dimuat!');
         }
+        function deleteRPPHistory(id) {
+            STATE.rppHistory = STATE.rppHistory.filter(h => h.id !== id);
+            saveState(); render();
+        }
+        function copyRPP() { copyText(document.getElementById('rpp-output').innerText, 'Modul Ajar berhasil disalin!'); }
 
         // ============================================================
-        // 10. VIEW: BANK SOAL & GENERATOR KUIS CEPAT
+        // 10. BANK SOAL & GENERATOR KUIS (PERSISTED)
         // ============================================================
-        let currentQuiz = [];
-        let showAnswerKey = true;
-
         function renderKuis() {
+            const qd = STATE.quizDraft;
             return `
                 <div class="space-y-6">
                     <div class="no-print">
                         <h2 class="text-2xl font-bold tracking-tight">Bank Soal & Generator Kuis</h2>
-                        <p class="text-sm text-slate-500 dark:text-slate-400">Buat draf kuis atau Lembar Kerja Siswa (LKS) siap cetak.</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Buat draf kuis atau Lembar Kerja Siswa (LKS) siap cetak (tersimpan otomatis).</p>
                     </div>
 
                     <div class="no-print p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         <form onsubmit="generateQuiz(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                             <div class="lg:col-span-2">
                                 <label class="block text-xs font-semibold mb-1">Topik / Materi Soal *</label>
-                                <input id="quiz-topic" required placeholder="Contoh: Ekosistem & Rantai Makanan" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <input id="quiz-topic" required value="${qd.topic}" oninput="STATE.quizDraft.topic=this.value;saveState(true);" placeholder="Contoh: Ekosistem & Rantai Makanan" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Jenis Soal</label>
-                                <select id="quiz-type" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                                    <option value="PG">Pilihan Ganda</option>
-                                    <option value="Esai">Esai / Uraian</option>
-                                    <option value="BS">Benar / Salah</option>
+                                <select id="quiz-type" onchange="STATE.quizDraft.type=this.value;saveState(true);" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                    <option value="PG" ${qd.type==='PG'?'selected':''}>Pilihan Ganda</option>
+                                    <option value="Esai" ${qd.type==='Esai'?'selected':''}>Esai / Uraian</option>
+                                    <option value="BS" ${qd.type==='BS'?'selected':''}>Benar / Salah</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Jumlah Soal</label>
-                                <input id="quiz-count" type="number" min="1" max="20" value="5" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <input id="quiz-count" type="number" min="1" max="20" value="${qd.count}" onchange="STATE.quizDraft.count=Number(this.value)||5;saveState(true);" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                             </div>
                             <button type="submit" class="py-2 px-4 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 h-[38px]">Buat Kuis</button>
                         </form>
                     </div>
 
-                    ${currentQuiz.length > 0 ? `
+                    ${qd.questions.length > 0 ? `
                         <div class="flex items-center justify-between no-print">
-                            <button onclick="showAnswerKey=!showAnswerKey; render();" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">
-                                ${showAnswerKey ? 'Sembunyikan' : 'Tampilkan'} Kunci Jawaban
+                            <button onclick="STATE.quizDraft.showAnswerKey=!STATE.quizDraft.showAnswerKey; saveState(true); render();" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">
+                                ${qd.showAnswerKey ? 'Sembunyikan' : 'Tampilkan'} Kunci Jawaban
                             </button>
-                            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white flex items-center gap-1.5">
-                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak LKS
-                            </button>
+                            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak LKS</button>
                         </div>
-                        <div id="quiz-print" class="print-area p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+                        <div class="print-area p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
                             <div class="border-b pb-3 border-slate-200 dark:border-slate-700 flex justify-between items-end">
                                 <div>
                                     <h3 class="font-bold text-lg">LEMBAR KERJA SISWA / KUIS</h3>
-                                    <p class="text-xs text-slate-500">Topik: ${currentQuiz[0].topic}</p>
+                                    <p class="text-xs text-slate-500">Topik: ${qd.questions[0].topic}</p>
                                 </div>
                                 <div class="text-xs text-right space-y-1">
                                     <p>Nama: ______________________</p>
@@ -1441,11 +1408,11 @@
                                 </div>
                             </div>
                             <div class="space-y-4">
-                                ${currentQuiz.map((q, idx) => `
+                                ${qd.questions.map((q, idx) => `
                                     <div class="print-break-inside p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/40">
-                                        <p class="text-sm font-medium mb-2" contenteditable="true">${idx + 1}. ${q.question}</p>
-                                        ${q.options ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pl-4 text-xs">${q.options.map(o => `<div contenteditable="true">${o}</div>`).join('')}</div>` : ''}
-                                        ${showAnswerKey ? `<p class="mt-2 text-xs font-semibold text-brand-700 dark:text-brand-400">Kunci: ${q.answer}</p>` : ''}
+                                        <p class="text-sm font-medium mb-2" contenteditable="true" onblur="STATE.quizDraft.questions[${idx}].question=this.innerText.replace(/^\\d+\\.\\s*/, '');saveState(true);">${idx + 1}. ${q.question}</p>
+                                        ${q.options ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pl-4 text-xs">${q.options.map((o, oi) => `<div contenteditable="true" onblur="STATE.quizDraft.questions[${idx}].options[${oi}]=this.innerText;saveState(true);">${o}</div>`).join('')}</div>` : ''}
+                                        ${qd.showAnswerKey ? `<p class="mt-2 text-xs font-semibold text-brand-700 dark:text-brand-400">Kunci: <span contenteditable="true" onblur="STATE.quizDraft.questions[${idx}].answer=this.innerText;saveState(true);">${q.answer}</span></p>` : ''}
                                     </div>
                                 `).join('')}
                             </div>
@@ -1461,43 +1428,34 @@
 
         function generateQuiz(e) {
             e.preventDefault();
-            const topic = document.getElementById('quiz-topic').value.trim();
-            const type = document.getElementById('quiz-type').value;
-            const count = Math.min(20, Math.max(1, Number(document.getElementById('quiz-count').value) || 5));
-
-            currentQuiz = Array.from({ length: count }, (_, i) => {
-                if (type === 'PG') {
-                    return {
-                        topic,
-                        question: `Manakah pernyataan yang paling tepat mengenai konsep ke-${i + 1} dalam materi "${topic}"?`,
-                        options: ['A. Konsep dasar sesuai kaidah utama', 'B. Pengecualian yang tidak relevan', 'C. Faktor eksternal tidak berpengaruh', 'D. Tidak memiliki keterkaitan'],
-                        answer: 'A'
-                    };
-                } else if (type === 'BS') {
-                    return {
-                        topic,
-                        question: `(Benar / Salah) Pemahaman mengenai bagian ke-${i + 1} dari "${topic}" sangat penting untuk menyelesaikan masalah kontekstual.`,
-                        options: null,
-                        answer: 'Benar'
-                    };
-                } else {
-                    return {
-                        topic,
-                        question: `Jelaskan dengan bahasa Anda sendiri mengenai aspek ke-${i + 1} dari "${topic}" beserta 1 contoh penerapannya!`,
-                        options: null,
-                        answer: 'Jawaban bervariasi sesuai pemahaman konsep inti dan ketepatan contoh.'
-                    };
-                }
+            const qd = STATE.quizDraft;
+            const count = Math.min(20, Math.max(1, Number(qd.count) || 5));
+            qd.questions = Array.from({ length: count }, (_, i) => {
+                if (qd.type === 'PG') return {
+                    topic: qd.topic,
+                    question: `Manakah pernyataan yang paling tepat mengenai konsep ke-${i + 1} dalam materi "${qd.topic}"?`,
+                    options: ['A. Konsep dasar sesuai kaidah utama', 'B. Pengecualian yang tidak relevan', 'C. Faktor eksternal tidak berpengaruh', 'D. Tidak memiliki keterkaitan'],
+                    answer: 'A'
+                };
+                if (qd.type === 'BS') return {
+                    topic: qd.topic,
+                    question: `(Benar / Salah) Pemahaman mengenai bagian ke-${i + 1} dari "${qd.topic}" sangat penting untuk menyelesaikan masalah kontekstual.`,
+                    options: null, answer: 'Benar'
+                };
+                return {
+                    topic: qd.topic,
+                    question: `Jelaskan dengan bahasa Anda sendiri mengenai aspek ke-${i + 1} dari "${qd.topic}" beserta 1 contoh penerapannya!`,
+                    options: null, answer: 'Jawaban bervariasi sesuai pemahaman konsep inti dan ketepatan contoh.'
+                };
             });
-            render();
-            showToast(`${count} draf soal berhasil dibuat!`);
+            saveState(); render(); showToast(`${count} draf soal dibuat & tersimpan!`);
         }
 
         // ============================================================
-        // 11. VIEW: ALAT BANTU KELAS (TIMER, PICKER, KELOMPOK)
+        // 11. ALAT BANTU KELAS
         // ============================================================
         function renderAlat() {
-            const cls = state.classes.find(c => c.id === activeClassId) || state.classes[0];
+            const cls = getActiveClass();
             const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
             const secs = String(timerSeconds % 60).padStart(2, '0');
 
@@ -1507,12 +1465,10 @@
                         <h2 class="text-2xl font-bold tracking-tight">Alat Bantu Kelas</h2>
                         <p class="text-sm text-slate-500 dark:text-slate-400">Timer proyektor, pengacak nama siswa, dan pembagi kelompok adil.</p>
                     </div>
-
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- Timer Proyektor -->
                         <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center">
                             <h3 class="font-bold text-base mb-4 flex items-center gap-2"><i data-lucide="timer" class="w-4 h-4 text-brand-600"></i> Timer Proyektor</h3>
-                            <div id="timer-display" class="text-6xl sm:text-7xl font-extrabold font-mono tracking-tight my-4 text-slate-800 dark:text-white">${mins}:${secs}</div>
+                            <div id="timer-display" class="text-6xl sm:text-7xl font-extrabold font-mono tracking-tight my-4">${mins}:${secs}</div>
                             <div class="flex flex-wrap justify-center gap-2 mb-5">
                                 ${[5, 10, 15, 30].map(m => `<button onclick="setTimerPreset(${m})" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">${m} mnt</button>`).join('')}
                             </div>
@@ -1522,22 +1478,18 @@
                             </div>
                         </div>
 
-                        <!-- Pengacak Nama Siswa -->
                         <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col">
                             <div class="flex items-center justify-between mb-4">
                                 <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="dices" class="w-4 h-4 text-purple-600"></i> Pengacak Nama Siswa</h3>
-                                <select onchange="activeClassId=this.value; render();" class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                                    ${state.classes.map(c => `<option value="${c.id}" ${c.id === cls?.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                                <select onchange="STATE.activeClassId=this.value; saveState(true); render();" class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                                    ${STATE.classes.map(c => `<option value="${c.id}" ${c.id===cls?.id?'selected':''}>${c.name}</option>`).join('')}
                                 </select>
                             </div>
-                            <div id="picker-result" class="flex-1 min-h-[120px] flex items-center justify-center rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 text-2xl font-bold text-purple-700 dark:text-purple-300 text-center p-4 mb-4">
-                                Siap Mengacak!
-                            </div>
+                            <div id="picker-result" class="flex-1 min-h-[120px] flex items-center justify-center rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 text-2xl font-bold text-purple-700 dark:text-purple-300 text-center p-4 mb-4">Siap Mengacak!</div>
                             <button onclick="pickRandomStudent('${cls?.id || ''}')" class="w-full py-2.5 rounded-xl bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700">Acak 1 Siswa untuk Tanya-Jawab</button>
                         </div>
                     </div>
 
-                    <!-- Pembagi Kelompok Adil -->
                     <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                             <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="users-round" class="w-4 h-4 text-blue-600"></i> Pembagi Kelompok Adil</h3>
@@ -1557,111 +1509,66 @@
 
         function updateTimerDisplay() {
             const el = document.getElementById('timer-display');
-            if (el) {
-                const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-                const s = String(timerSeconds % 60).padStart(2, '0');
-                el.textContent = `${m}:${s}`;
-            }
+            if (el) el.textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`;
         }
-
         function playBeep() {
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
                 const osc = ctx.createOscillator();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, ctx.currentTime);
-                osc.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.5);
-            } catch (e) {}
+                osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.45);
+            } catch {}
         }
-
-        function setTimerPreset(minutes) {
-            clearInterval(timerInterval);
-            timerRunning = false;
-            timerSeconds = minutes * 60;
-            render();
-        }
-
+        function setTimerPreset(m) { clearInterval(timerInterval); timerRunning = false; timerSeconds = m * 60; render(); }
         function toggleTimer() {
-            if (timerRunning) {
-                clearInterval(timerInterval);
-                timerRunning = false;
-            } else {
+            if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
+            else {
                 if (timerSeconds <= 0) timerSeconds = 300;
                 timerRunning = true;
                 timerInterval = setInterval(() => {
-                    timerSeconds--;
-                    updateTimerDisplay();
-                    if (timerSeconds <= 0) {
-                        clearInterval(timerInterval);
-                        timerRunning = false;
-                        playBeep();
-                        showToast('Waktu Habis! 🔔', 'info');
-                        render();
-                    }
+                    timerSeconds--; updateTimerDisplay();
+                    if (timerSeconds <= 0) { clearInterval(timerInterval); timerRunning = false; playBeep(); showToast('Waktu Habis! 🔔', 'info'); render(); }
                 }, 1000);
             }
-            const btn = document.getElementById('timer-btn');
-            if (btn) btn.textContent = timerRunning ? 'Jeda' : 'Mulai';
+            const btn = document.getElementById('timer-btn'); if (btn) btn.textContent = timerRunning ? 'Jeda' : 'Mulai';
         }
-
-        function resetTimer() {
-            clearInterval(timerInterval);
-            timerRunning = false;
-            timerSeconds = 300;
-            render();
-        }
+        function resetTimer() { clearInterval(timerInterval); timerRunning = false; timerSeconds = 300; render(); }
 
         function pickRandomStudent(classId) {
-            const cls = state.classes.find(c => c.id === classId);
+            const cls = STATE.classes.find(c => c.id === classId);
             const res = document.getElementById('picker-result');
-            if (!cls || cls.students.length === 0) {
-                showToast('Kelas tidak memiliki siswa!', 'error');
-                return;
-            }
+            if (!cls || cls.students.length === 0) { showToast('Kelas tidak memiliki siswa!', 'error'); return; }
             res.classList.add('pulse-pick');
             let count = 0;
             const spin = setInterval(() => {
-                const rand = cls.students[Math.floor(Math.random() * cls.students.length)];
-                res.textContent = rand.name;
-                count++;
-                if (count > 12) {
-                    clearInterval(spin);
-                    res.classList.remove('pulse-pick');
-                    playBeep();
-                }
+                res.textContent = cls.students[Math.floor(Math.random() * cls.students.length)].name;
+                if (++count > 12) { clearInterval(spin); res.classList.remove('pulse-pick'); playBeep(); }
             }, 80);
         }
 
         function generateGroups(classId) {
-            const cls = state.classes.find(c => c.id === classId);
+            const cls = STATE.classes.find(c => c.id === classId);
             const out = document.getElementById('groups-output');
-            if (!cls || cls.students.length === 0) {
-                showToast('Kelas tidak memiliki siswa!', 'error');
-                return;
-            }
+            if (!cls || cls.students.length === 0) { showToast('Kelas tidak memiliki siswa!', 'error'); return; }
             const k = Math.min(cls.students.length, Math.max(2, Number(document.getElementById('group-count').value) || 2));
             const shuffled = [...cls.students].sort(() => Math.random() - 0.5);
             const groups = Array.from({ length: k }, () => []);
             shuffled.forEach((st, i) => groups[i % k].push(st));
-
             out.innerHTML = groups.map((g, idx) => `
                 <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                     <h4 class="font-bold text-sm text-blue-600 dark:text-blue-400 mb-2">Kelompok ${idx + 1} (${g.length} org)</h4>
-                    <ul class="space-y-1 text-xs">
-                        ${g.map((s, si) => `<li>${si + 1}. ${s.name}</li>`).join('')}
-                    </ul>
+                    <ul class="space-y-1 text-xs">${g.map((s, si) => `<li>${si + 1}. ${s.name}</li>`).join('')}</ul>
                 </div>
             `).join('');
-            showToast(`Siswa berhasil dibagi ke ${k} kelompok!`);
+            showToast(`Siswa dibagi ke ${k} kelompok!`);
         }
 
         // ============================================================
-        // 12. INITIALIZE APP
+        // 12. INITIALIZATION
         // ============================================================
         window.addEventListener('DOMContentLoaded', () => {
-            initTheme();
+            loadState();
+            applyTheme();
             navigate('dashboard');
         });
     </script>
