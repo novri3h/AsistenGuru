@@ -94,6 +94,9 @@
             <button onclick="navigate('kelas')" data-nav="kelas" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
                 <i data-lucide="users" class="w-4 h-4"></i> Kelas & Siswa
             </button>
+            <button onclick="navigate('jadwal')" data-nav="jadwal" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i> Jadwal Mengajar
+            </button>
             <button onclick="navigate('absensi')" data-nav="absensi" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
                 <i data-lucide="calendar-check" class="w-4 h-4"></i> Absensi & Jurnal
             </button>
@@ -291,21 +294,31 @@
                 questions: []
             },
             quickNotes: '- Siapkan lembar soal remedial untuk Kelas 7A.\n- Cek alat praktikum jangka sorong untuk 10 IPA 1.\n- Rapat koordinasi guru hari Jumat jam 13.30.',
+            jadwal: [
+                { id: 'jd-1', hari: 'Senin', jamMulai: '07:15', jamSelesai: '08:45', classId: 'cls-7a', mapel: 'Matematika', ruang: 'R. 7A', catatan: 'Bahas PR bilangan bulat' },
+                { id: 'jd-2', hari: 'Senin', jamMulai: '09:00', jamSelesai: '10:30', classId: 'cls-10ipa1', mapel: 'Fisika', ruang: 'Lab Fisika', catatan: 'Praktikum jangka sorong' },
+                { id: 'jd-3', hari: 'Selasa', jamMulai: '08:00', jamSelesai: '09:30', classId: 'cls-10ipa1', mapel: 'Fisika', ruang: 'R. 10 IPA 1', catatan: 'Latihan soal vektor' },
+                { id: 'jd-4', hari: 'Rabu', jamMulai: '07:15', jamSelesai: '08:45', classId: 'cls-7a', mapel: 'Matematika', ruang: 'R. 7A', catatan: 'Ulangan Harian / Kuis' },
+                { id: 'jd-5', hari: 'Rabu', jamMulai: '09:00', jamSelesai: '10:30', classId: 'cls-10ipa1', mapel: 'Fisika', ruang: 'Lab Fisika', catatan: 'Diskusi kelompok' },
+                { id: 'jd-6', hari: 'Kamis', jamMulai: '10:00', jamSelesai: '11:30', classId: 'cls-7a', mapel: 'Matematika', ruang: 'R. 7A', catatan: 'Materi Aljabar dasar' },
+                { id: 'jd-7', hari: 'Jumat', jamMulai: '07:30', jamSelesai: '09:00', classId: 'cls-10ipa1', mapel: 'Fisika', ruang: 'R. 10 IPA 1', catatan: 'Review mingguan' }
+            ],
             todaySchedule: [
                 { time: '07:15 - 08:45', class: 'Kelas 7A - Matematika', room: 'R. 7A', status: 'Selesai' },
                 { time: '09:00 - 10:30', class: 'Kelas 10 IPA 1 - Fisika', room: 'Lab Fisika', status: 'Berlangsung' },
                 { time: '11:00 - 12:30', class: 'Jam Kosong / Koreksi Tugas', room: 'R. Guru', status: 'Mendatang' }
             ],
             pendingTasks: [
-                { id: 'p-1', text: 'Periksa Tugas 1 Bilangan Bulat (Kelas 7A)', done: false },
-                { id: 'p-2', text: 'Input nilai remedial Ulangan Harian', done: false },
-                { id: 'p-3', text: 'Cetak LKPD Praktikum Pengukuran', done: true }
+                { id: 'p-1', text: 'Koreksi Tugas 1 Kelas 7A', done: false },
+                { id: 'p-2', text: 'Siapkan LKPD Praktikum Fisika', done: false },
+                { id: 'p-3', text: 'Input nilai Ulangan Harian 1', done: true }
             ]
         };
-
         let STATE = structuredClone(DEFAULT_STATE);
         let currentRoute = 'dashboard';
         let activeAttendanceDate = new Date().toISOString().split('T')[0];
+        let jadwalFilterDay = 'Semua';
+        let jadwalViewMode = 'kartu'; // 'kartu' | 'tabel'
         let quickNoteDebounce = null;
         let timerInterval = null;
         let timerSeconds = 300;
@@ -337,6 +350,7 @@
                     STATE = {
                         ...structuredClone(DEFAULT_STATE),
                         ...parsed,
+                        jadwal: Array.isArray(parsed.jadwal) ? parsed.jadwal : structuredClone(DEFAULT_STATE.jadwal),
                         rppDraft: { ...structuredClone(DEFAULT_STATE.rppDraft), ...(parsed.rppDraft || {}) },
                         quizDraft: { ...structuredClone(DEFAULT_STATE.quizDraft), ...(parsed.quizDraft || {}) }
                     };
@@ -541,6 +555,7 @@
             switch (currentRoute) {
                 case 'dashboard': view.innerHTML = renderDashboard(); break;
                 case 'kelas': view.innerHTML = renderKelas(); break;
+                case 'jadwal': view.innerHTML = renderJadwal(); break;
                 case 'absensi': view.innerHTML = renderAbsensi(); break;
                 case 'penilaian': view.innerHTML = renderPenilaian(); break;
                 case 'rpp': view.innerHTML = renderRPP(); break;
@@ -555,6 +570,19 @@
         // ============================================================
         // 5. DASHBOARD HARIAN
         // ============================================================
+        function getTodayDayNameID() {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            return days[new Date().getDay()];
+        }
+
+        function getJadwalStatus(jamMulai, jamSelesai) {
+            const now = new Date();
+            const cur = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            if (cur < jamMulai) return 'Mendatang';
+            if (cur > jamSelesai) return 'Selesai';
+            return 'Berlangsung';
+        }
+
         function renderDashboard() {
             const totalClasses = STATE.classes.length;
             const totalStudents = STATE.classes.reduce((s, c) => s + c.students.length, 0);
@@ -564,6 +592,10 @@
                 Object.values(entry.records || {}).forEach(rec => { totalRecords++; if (rec.status === 'H') totalHadir++; });
             });
             const avgAttendance = totalRecords > 0 ? Math.round((totalHadir / totalRecords) * 100) : 100;
+            const todayName = getTodayDayNameID();
+            const todayJadwal = (STATE.jadwal || [])
+                .filter(j => j.hari === todayName)
+                .sort((a, b) => a.jamMulai.localeCompare(b.jamMulai));
 
             return `
                 <div class="space-y-6">
@@ -605,17 +637,34 @@
 
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <h3 class="font-bold text-base mb-4 flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-brand-600"></i> Jadwal Mengajar Hari Ini</h3>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-brand-600"></i> Jadwal Mengajar Hari Ini <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">${todayName}</span></h3>
+                                <button onclick="navigate('jadwal')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Kelola Jadwal</button>
+                            </div>
                             <div class="space-y-3">
-                                ${STATE.todaySchedule.map(s => `
-                                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                                        <div class="flex items-center gap-3.5">
-                                            <div class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 whitespace-nowrap">${s.time}</div>
-                                            <div><p class="text-sm font-semibold">${s.class}</p><p class="text-xs text-slate-500">Ruang: ${s.room}</p></div>
-                                        </div>
-                                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${s.status==='Selesai'?'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300':s.status==='Berlangsung'?'bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-400':'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400'}">${s.status}</span>
+                                ${todayJadwal.length === 0 ? `
+                                    <div class="p-6 text-center rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700">
+                                        <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Tidak ada jadwal mengajar untuk hari ${todayName}.</p>
+                                        <button onclick="navigate('jadwal'); openJadwalModal();" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">
+                                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Jadwal
+                                        </button>
                                     </div>
-                                `).join('')}
+                                ` : todayJadwal.map(s => {
+                                    const clsObj = STATE.classes.find(c => c.id === s.classId);
+                                    const status = getJadwalStatus(s.jamMulai, s.jamSelesai);
+                                    return `
+                                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                                        <div class="flex items-center gap-3.5 min-w-0">
+                                            <div class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 whitespace-nowrap">${s.jamMulai} - ${s.jamSelesai}</div>
+                                            <div class="min-w-0">
+                                                <p class="text-sm font-semibold truncate">${clsObj ? clsObj.name : 'Kelas'} — ${s.mapel}</p>
+                                                <p class="text-xs text-slate-500 truncate">Ruang: ${s.ruang || '-'}${s.catatan ? ' • ' + s.catatan : ''}</p>
+                                            </div>
+                                        </div>
+                                        <span class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full ${status==='Selesai'?'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300':status==='Berlangsung'?'bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-400':'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400'}">${status}</span>
+                                    </div>
+                                    `;
+                                }).join('')}
                             </div>
 
                             <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
@@ -905,6 +954,249 @@
             if (!cls) return;
             cls.students = cls.students.filter(s => s.id !== studentId);
             saveState(); render(); showToast('Siswa dihapus.', 'info');
+        }
+
+        // ============================================================
+        // 6B. JADWAL MENGAJAR (CRUD + FILTER + KARTU/TABEL)
+        // ============================================================
+        const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+        function renderJadwal() {
+            const allJadwal = Array.isArray(STATE.jadwal) ? STATE.jadwal : [];
+            const filtered = allJadwal
+                .filter(j => jadwalFilterDay === 'Semua' || j.hari === jadwalFilterDay)
+                .sort((a, b) => {
+                    const dayDiff = HARI_LIST.indexOf(a.hari) - HARI_LIST.indexOf(b.hari);
+                    if (dayDiff !== 0) return dayDiff;
+                    return (a.jamMulai || '').localeCompare(b.jamMulai || '');
+                });
+
+            const todayName = getTodayDayNameID();
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold tracking-tight">Jadwal Mengajar</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Atur jadwal mengajar mingguan Anda. Tersinkron otomatis dengan Dashboard Harian.</p>
+                        </div>
+                        <button onclick="openJadwalModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal
+                        </button>
+                    </div>
+
+                    <!-- Filter Hari & Toggle Tampilan -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex gap-1.5 overflow-x-auto pb-1">
+                            ${['Semua', ...HARI_LIST].map(day => `
+                                <button onclick="jadwalFilterDay='${day}'; render();" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all ${jadwalFilterDay===day ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'}">
+                                    ${day}${day===todayName ? ' •' : ''}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="inline-flex rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 self-start">
+                            <button onclick="jadwalViewMode='kartu'; render();" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${jadwalViewMode==='kartu' ? 'bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400' : 'text-slate-500 hover:text-slate-700'}">
+                                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Kartu Harian
+                            </button>
+                            <button onclick="jadwalViewMode='tabel'; render();" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${jadwalViewMode==='tabel' ? 'bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400' : 'text-slate-500 hover:text-slate-700'}">
+                                <i data-lucide="table" class="w-3.5 h-3.5"></i> Tabel
+                            </button>
+                        </div>
+                    </div>
+
+                    ${filtered.length === 0 ? `
+                        <div class="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
+                            <i data-lucide="calendar-x-2" class="w-10 h-10 mx-auto text-slate-400 mb-3"></i>
+                            <h3 class="font-semibold text-base">Belum ada jadwal ${jadwalFilterDay !== 'Semua' ? 'pada hari ' + jadwalFilterDay : ''}</h3>
+                            <p class="text-sm text-slate-500 mt-1 mb-4">Klik tombol di bawah untuk menambahkan jadwal mengajar baru.</p>
+                            <button onclick="openJadwalModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700">+ Tambah Jadwal</button>
+                        </div>
+                    ` : jadwalViewMode === 'tabel' ? `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500">
+                                        <tr>
+                                            <th class="px-5 py-3 font-semibold">Hari</th>
+                                            <th class="px-5 py-3 font-semibold">Waktu</th>
+                                            <th class="px-5 py-3 font-semibold">Kelas</th>
+                                            <th class="px-5 py-3 font-semibold">Mata Pelajaran</th>
+                                            <th class="px-5 py-3 font-semibold">Ruangan</th>
+                                            <th class="px-5 py-3 font-semibold">Catatan</th>
+                                            <th class="px-5 py-3 font-semibold text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                        ${filtered.map(j => {
+                                            const clsObj = STATE.classes.find(c => c.id === j.classId);
+                                            return `
+                                                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                                    <td class="px-5 py-3 font-semibold">${j.hari}</td>
+                                                    <td class="px-5 py-3 font-mono text-xs whitespace-nowrap">${j.jamMulai} - ${j.jamSelesai}</td>
+                                                    <td class="px-5 py-3 font-medium">${clsObj ? clsObj.name : '-'}</td>
+                                                    <td class="px-5 py-3">${j.mapel}</td>
+                                                    <td class="px-5 py-3 text-slate-500 text-xs">${j.ruang || '-'}</td>
+                                                    <td class="px-5 py-3 text-slate-500 text-xs">${j.catatan || '-'}</td>
+                                                    <td class="px-5 py-3 text-right whitespace-nowrap">
+                                                        <button onclick="openJadwalModal('${j.id}')" title="Edit" class="p-1.5 text-slate-400 hover:text-brand-600"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                                        <button onclick="confirmDeleteJadwal('${j.id}')" title="Hapus" class="p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${(jadwalFilterDay === 'Semua' ? HARI_LIST : [jadwalFilterDay]).map(day => {
+                                const items = filtered.filter(j => j.hari === day);
+                                if (jadwalFilterDay === 'Semua' && items.length === 0) return '';
+                                return `
+                                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border ${day === todayName ? 'border-brand-400 dark:border-brand-600 ring-1 ring-brand-500/20' : 'border-slate-200 dark:border-slate-800'} flex flex-col gap-3">
+                                        <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                                            <h3 class="font-bold text-sm flex items-center gap-2">
+                                                ${day}
+                                                ${day === todayName ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-400">Hari Ini</span>` : ''}
+                                            </h3>
+                                            <span class="text-xs text-slate-400 font-medium">${items.length} sesi</span>
+                                        </div>
+                                        <div class="space-y-2.5">
+                                            ${items.map(j => {
+                                                const clsObj = STATE.classes.find(c => c.id === j.classId);
+                                                return `
+                                                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800/80 group">
+                                                        <div class="flex items-start justify-between gap-2">
+                                                            <div>
+                                                                <span class="inline-block text-[11px] font-bold font-mono px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-brand-700 dark:text-brand-400 mb-1.5">${j.jamMulai} - ${j.jamSelesai}</span>
+                                                                <p class="text-sm font-bold leading-snug">${clsObj ? clsObj.name : 'Kelas'} — ${j.mapel}</p>
+                                                                <p class="text-xs text-slate-500 mt-0.5">Ruang: ${j.ruang || '-'}</p>
+                                                                ${j.catatan ? `<p class="text-[11px] text-slate-400 mt-1 italic">${j.catatan}</p>` : ''}
+                                                            </div>
+                                                            <div class="flex items-center gap-0.5 shrink-0">
+                                                                <button onclick="openJadwalModal('${j.id}')" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-white dark:hover:bg-slate-900"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                                                                <button onclick="confirmDeleteJadwal('${j.id}')" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-900"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function openJadwalModal(jadwalId = null) {
+            const item = jadwalId ? (STATE.jadwal || []).find(j => j.id === jadwalId) : null;
+            const defaultClass = STATE.classes[0] || null;
+            const selectedClassId = item?.classId || (defaultClass?.id || '');
+            const defaultHari = item?.hari || (jadwalFilterDay !== 'Semua' ? jadwalFilterDay : (HARI_LIST.includes(getTodayDayNameID()) ? getTodayDayNameID() : 'Senin'));
+
+            openModal(item ? 'Edit Jadwal Mengajar' : 'Tambah Jadwal Mengajar', `
+                <form onsubmit="handleSaveJadwal(event, '${jadwalId || ''}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Hari *</label>
+                            <select id="jd-hari" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                ${HARI_LIST.map(h => `<option value="${h}" ${defaultHari===h?'selected':''}>${h}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Jam Mulai *</label>
+                            <input id="jd-mulai" type="time" required value="${item?.jamMulai || '07:15'}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Jam Selesai *</label>
+                            <input id="jd-selesai" type="time" required value="${item?.jamSelesai || '08:45'}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Kelas *</label>
+                            <select id="jd-class" required onchange="autoFillJadwalMapel(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                ${STATE.classes.length === 0 ? `<option value="">Belum ada kelas</option>` :
+                                  STATE.classes.map(c => `<option value="${c.id}" ${c.id===selectedClassId?'selected':''}>${c.name} (${c.level})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Mata Pelajaran *</label>
+                            <input id="jd-mapel" required value="${item?.mapel || (defaultClass?.subject || '')}" placeholder="Misal: Matematika" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Ruangan (Opsional)</label>
+                        <input id="jd-ruang" value="${item?.ruang || ''}" placeholder="Misal: R. 101 atau Lab IPA" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Catatan Singkat (Opsional)</label>
+                        <input id="jd-catatan" value="${item?.catatan || ''}" placeholder="Misal: Bawa penggaris / LKS halaman 12" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Batal</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700">Simpan Jadwal</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function autoFillJadwalMapel(classId) {
+            const cls = STATE.classes.find(c => c.id === classId);
+            const input = document.getElementById('jd-mapel');
+            if (cls && input && !input.value.trim()) {
+                input.value = cls.subject;
+            }
+        }
+
+        function handleSaveJadwal(e, jadwalId) {
+            e.preventDefault();
+            const jamMulai = document.getElementById('jd-mulai').value;
+            const jamSelesai = document.getElementById('jd-selesai').value;
+            if (jamSelesai <= jamMulai) {
+                showToast('Jam selesai harus lebih besar dari jam mulai!', 'error');
+                return;
+            }
+            const payload = {
+                hari: document.getElementById('jd-hari').value,
+                jamMulai,
+                jamSelesai,
+                classId: document.getElementById('jd-class').value,
+                mapel: document.getElementById('jd-mapel').value.trim(),
+                ruang: document.getElementById('jd-ruang').value.trim(),
+                catatan: document.getElementById('jd-catatan').value.trim()
+            };
+            if (!Array.isArray(STATE.jadwal)) STATE.jadwal = [];
+            if (jadwalId) {
+                const idx = STATE.jadwal.findIndex(j => j.id === jadwalId);
+                if (idx > -1) STATE.jadwal[idx] = { ...STATE.jadwal[idx], ...payload };
+                showToast('Jadwal berhasil diperbarui & tersimpan!');
+            } else {
+                STATE.jadwal.push({ id: 'jd-' + Date.now(), ...payload });
+                showToast('Jadwal baru ditambahkan & tersimpan!');
+            }
+            saveState(); closeModal(); render();
+        }
+
+        function confirmDeleteJadwal(jadwalId) {
+            const item = (STATE.jadwal || []).find(j => j.id === jadwalId);
+            if (!item) return;
+            openModal('Hapus Jadwal Mengajar?', `
+                <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">Anda yakin ingin menghapus jadwal <strong>${item.hari} (${item.jamMulai} - ${item.jamSelesai}) — ${item.mapel}</strong>?</p>
+                <div class="flex justify-end gap-2">
+                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">Batal</button>
+                    <button onclick="deleteJadwal('${jadwalId}')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Ya, Hapus</button>
+                </div>
+            `);
+        }
+
+        function deleteJadwal(jadwalId) {
+            STATE.jadwal = (STATE.jadwal || []).filter(j => j.id !== jadwalId);
+            saveState(); closeModal(); render(); showToast('Jadwal dihapus.', 'info');
         }
 
         // ============================================================
